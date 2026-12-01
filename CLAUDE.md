@@ -21,7 +21,8 @@ without it (findings 43), and a clock set back 2 minutes did not
 stall it (findings 44). A start from SYSTARTUP_VMS.COM has run on
 AXPBOX (findings A21), and on an outside tester's three x86 nodes with
 the released kit, along with a stop through SHUTDOWN.COM (findings,
-"Field tests"). `make check` also checks that the three build files agree.
+"Field tests"; v0.1.1 there too, upgraded in place and removed).
+`make check` also checks that the three build files agree.
 
 Phase 2, per-process metrics for processes chosen by name or user
 (`process.name`, `process.user`; WORLD), has run on both machines: the

@@ -111,20 +111,30 @@ configuration asks for processes or logs. Run it again after turning those on.
 
 ### Upgrading
 
-Over an installed version, as SYSTEM: stop the agent, install, run the
-configuration again (it keeps the account, `VMSOTEL.CONF` and the
-start-at-boot choice, and sets the new files' protections), and start it as
-boot would:
+Over an installed version, as SYSTEM: check that SSL3 is recent enough (above;
+not on VAX), stop the agent, install, run the configuration again (it keeps
+the account, `VMSOTEL.CONF` and the start-at-boot choice, and sets the new
+files' protections), and start it as boot would:
 
 ```dcl
+$ PRODUCT SHOW PRODUCT SSL3
 $ @VMSOTEL$ROOT:[COM]VMSOTEL_STOP
 $ PRODUCT INSTALL VMSOTEL /PRODUCER=ISSINOHO /SOURCE=dev:[dir]
 $ @VMSOTEL$ROOT:[COM]VMSOTEL$CONFIGURE VMSOTEL "" YES
 $ @SYS$STARTUP:VMSOTEL$STARTUP
 ```
 
-PCSI replaces the old version (`%PCSI-I-FORCEDUPG, … implicitly removed`).
-`YES` is for an agent that starts at boot; give `NO` if it does not.
+PCSI replaces the old version: depending on how it is run, it lists the old
+version for removal or says `%PCSI-I-FORCEDUPG, … implicitly removed`.
+`YES` is for an agent that starts at boot; give `NO` if it does not. If PCSI
+refuses the kit, the old version is still installed but stopped: start it with
+`@SYS$STARTUP:VMSOTEL$STARTUP`.
+
+If the source directory also holds a newer SSL3 kit, PCSI may install that
+too, for the whole system and without asking, instead of refusing. Keep the
+vmsotel kit in a directory of its own unless you want that. The configuration
+step rewrites the account with the same values, so a system that audits UAF
+changes raises an alarm for it.
 
 ## Using it
 

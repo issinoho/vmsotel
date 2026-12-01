@@ -251,6 +251,11 @@ collector, which must be stopped first; the TLS receiver needs
 cd ~/projects/vmsotel/collector/grafana && docker compose up -d
 ```
 
+After a `git pull` that changes `otelcol.yaml`, restart the collector:
+`docker compose restart otelcol`. It is a single-file bind mount, so the
+running container keeps the old file until then (a tester's stack, findings,
+"Second round: v0.1.1").
+
 Grafana is on port 3300, not its usual 3000, which docker-nuc already
 uses (`GRAFANA_PORT=nnnn docker compose up -d` for another); admin /
 admin, then a new password. Pick the

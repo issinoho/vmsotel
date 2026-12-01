@@ -75,8 +75,11 @@ Files
   SYS$MANAGER:VMSOTEL$CONFIG.COM   the account, and whether to start at boot
 
 PRODUCT REMOVE VMSOTEL stops the agent and deassigns VMSOTEL$ROOT and
-VMSOTEL$USER. VMSOTEL.CONF, the logs, the site settings and the account
-are kept, so a reinstall carries on where it left off.
+VMSOTEL$USER. VMSOTEL.CONF and any other file you put in [CONF] (such as
+a collector's certificate), the logs, the site settings, the account and
+the [VMSOTEL], [CONF] and [LOG] directories are kept, so a reinstall
+carries on where it left off. The lines you added to SYSTARTUP_VMS.COM and
+SYSHUTDWN.COM stay too; remove them by hand.
 
 When it does not start, VMSOTEL$ROOT:[LOG]VMSOTEL_RUN.LOG says why;
 when it does not send, VMSOTEL.LOG does. The source and the full

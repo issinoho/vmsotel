@@ -350,7 +350,8 @@ an audit record sent (none was made in A17).
 
 ## Field tests
 
-An outside tester ran the released v0.1.0 x86-64 kit on three nodes,
+[Edwin Thornber](https://www.edwinthornber.com), an outside tester, ran
+the released v0.1.0 x86-64 kit on three nodes,
 17–24 November 2026: ESXI2 (E9.2-4) and ESXI1 (V9.2-3) under VMware
 ESXi 8.0.3, itself nested in KVM, and node1 (V9.2-3) directly on KVM,
 each as its own account with NETMBX and TMPMBX, on plain HTTP for a day
@@ -403,3 +404,69 @@ with `TLS through OpenSSL 3.0.22 25 Aug 2026` on x86 and the Alpha, and
 minute and `vmsotel_exports_total` failed 0, dropped 0. PCSI on x86 left
 its recovery directory, `DISK$X86SYS:[PCSI$UNDO_001]`. I64 was down, so
 its 0.1.1 kit is not built yet.
+
+### Second round: v0.1.1
+
+Edwin Thornber ran the released v0.1.1 x86-64 kit (be9a65c) on the same
+three nodes, 25-29 November 2026, on TLS throughout. The report and its
+quotes are theirs; nothing here was repeated on our machines except where
+a line says so. All four tests passed:
+
+- **Upgrade over 0.1.0 in place**, all three: the old agent stopped with 0
+  failed and 0 dropped (`3708 collections, 3708 sent` on ESXI2), the
+  account, `VMSOTEL.CONF` and `COLLECTOR.CRT` were kept (same file IDs),
+  and each `system_uptime_seconds` stayed one series. No
+  `%PCSI-I-FORCEDUPG` on any of them: PCSI listed V0.1-0 for removal and
+  V0.1-1 for installation. `VMSOTEL$CONFIGURE` rewrites the account with
+  the same values, so where UAF changes are audited it raises a `System
+  UAF record modification` alarm (ESXI1, node1).
+- **Stop and boot with TLS**: ESXI1 twice, ESXI2 once, node1 warm and
+  cold. Clean stops, `agent exited, status %X00000001`, 0 failed and 0
+  dropped; the boot started the agent 49-61 s after BOOTTIME.
+- **PRODUCT REMOVE**, ESXI2 and node1: the agent stopped cleanly, the
+  kit's 14 files, both logicals and the process gone, and what README.VMS
+  says is kept, kept. It also leaves `COLLECTOR.CRT` and the directories
+  `[VMSOTEL]`, `[.CONF]` and `[.LOG]`, which README.VMS did not name
+  (it does now).
+- **The SSL3 refusal** (T1), on node1 with V3.0-21: `%PCSI-W-SFTREF`,
+  `%PCSIUI-E-SWREFUNSAT`, `%PCSIUI-E-ABORT`, nothing changed, and no
+  override offered. SFTREF says SSL3 "is not installed" and does not name
+  V3.0-22. The upgrade as documented had already stopped the agent by
+  then, so nothing ran until it was started by hand. **But** if the
+  source directory also holds a suitable SSL3 kit, PCSI installs that
+  too, system-wide, without asking, instead of refusing: seen on node1
+  with vms-vupdate 0.1.1's kit beside SSL3 V3.0-22's, first named after
+  `Execution phase starting`. Not repeated with vmsotel's kit. Documented.
+
+The 0.1.0 findings, retested:
+
+- **T3**: `--SELFTEST` unquoted under PARSE_STYLE EXTENDED works on all
+  three. **T2** is no longer reachable there: PCSI refuses the kit first.
+- **T7**: the hourly repeat (ESXI1, 45-47 s slow, every hour at :17:18)
+  and the past-5-minutes wording (node1's cold boot, `7202 s behind`)
+  both seen. The doubling has not been: ESXI1's error grew only from
+  45 to 69 s. **Open**; ESXI1's agent is left running for it.
+- **T8**: at node1's cold boot
+  Prometheus refused node1's four 2 h old requests (`too old sample`;
+  `dropped_items` 44, 45, 45, 45, and `send_failed_metric_points` 0 to
+  179, exactly those) while ESXI2, sending 1.5-3.7 s after each, and
+  ESXI1 lost nothing. node1's agent counted all ten as sent, as T6 says.
+- T4 was seen again at the same boot: uptime 7791 s against 10 min 21 s.
+
+Memory, page-file and quota figures were unchanged over 48 h (ESXI2,
+ESXI1) and 26 h (node1). Also seen:
+
+- node1 sent twice in 3 s when NTP stepped it 2 h forward
+  (17:35:01.8 and 17:35:04.1 UTC). By the code, that is the next
+  collection coming due early, as the agent's deadlines follow the wall
+  clock (44); harmless.
+- A running otelcol keeps its old `otelcol.yaml` after `git pull` until it
+  is restarted (a single-file bind mount). Documented.
+- vmsotel uses 0.72 % of a CPU on ESXI2 (4 vCPUs, E9.2-4) against
+  0.48-0.52 % on the other two, at the same 1.34 I/Os a second. Cause
+  not known.
+- `TYPE/TAIL` on `VMSOTEL.LOG` still fails (`-RMS-F-ORG`); the TLS CPU is
+  unchanged.
+
+Still to come from this round: a reinstall after PRODUCT REMOVE, and the
+doubling warning.
