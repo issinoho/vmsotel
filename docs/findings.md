@@ -532,6 +532,21 @@ https://192.168.0.218:4319/v1/metrics` with `TLS through OpenSSL 3.0.22
 are 401408 bytes (x86) and 393216 (Alpha), as 0.1.1's were. x86 still
 times out on an export now and then (`no response within 10000 ms`,
 sent again a second later; 534 such retries in the 0.1.1 agent's four
-days), as it did before 0.1.2. I64 is still unreachable. The VAX was not
-built: its SYSTEM password had expired, so Telnet logins ended at the
-`New password:` prompt.
+days), as it did before 0.1.2. I64 is still unreachable.
+
+The VAX the same evening, once its expired SYSTEM password had been
+reset: `built: vmsotel.exe vmsotel_launch.exe` (`VAX: no OpenSSL;
+vmsotel_tls.exe not built`), `vmsotel 0.1.2`, `MAKE_KIT: kit
+SYS$SYSDEVICE:[WORK.VMSOTEL.KIT_VAX]ISSINOHO-VMS-VMSOTEL-V0001-2-1.PCSI`
+(304 blocks, 155648 bytes as 0.1.1's). The same upgrade, PCSI's
+questions answered from the procedure: `The following product has been
+installed: ISSINOHO VMS VMSOTEL V0.1-2`, `removed: … V0.1-1`,
+`%PCSIUI-I-SUCINSTALL`. A third answer line was one too many and DCL
+skipped it (`%DCL-W-SKPDAT`), which is the `$STATUS` %X00038120 seen
+after it. Configure: `Account VMSOTEL exists ([360,1])`, `start at
+boot: YES`; `process 00005524 started as VMSOTEL`, privileges
+`NETMBX,TMPMBX`. The old agent's last line: `stopped: 11801
+collections, 11652 sent, 1552 failed attempts, 149 dropped`; the new
+one: `vmsotel 0.1.2 starting: http://192.168.0.218:4318/v1/metrics`.
+Prometheus then had `service_version 0.1.2` from vaxvms too, its latest
+sample 56 s old.

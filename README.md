@@ -68,16 +68,16 @@ From the [latest release](https://github.com/issinoho/vmsotel/releases/latest):
 
 | Kit | Platform |
 |---|---|
-| `ISSINOHO-X86VMS-VMSOTEL-V0001-1-1.PCSI` | OpenVMS x86-64 (built and tested on E9.2-4) |
-| `ISSINOHO-AXPVMS-VMSOTEL-V0001-1-1.PCSI` | OpenVMS Alpha (built and tested on V8.4-2L2) |
-| `ISSINOHO-VMS-VMSOTEL-V0001-1-1.PCSI` | OpenVMS VAX (built and tested on V7.3) |
+| `ISSINOHO-X86VMS-VMSOTEL-V0001-2-1.PCSI` | OpenVMS x86-64 (built and tested on E9.2-4) |
+| `ISSINOHO-AXPVMS-VMSOTEL-V0001-2-1.PCSI` | OpenVMS Alpha (built and tested on V8.4-2L2) |
+| `ISSINOHO-VMS-VMSOTEL-V0001-2-1.PCSI` | OpenVMS VAX (built and tested on V7.3) |
 
-The IA64 kit for 0.1.1 is to follow; until then, [0.1.0's](https://github.com/issinoho/vmsotel/releases/tag/v0.1.0)
+The IA64 kits for 0.1.1 and 0.1.2 are to follow; until then, [0.1.0's](https://github.com/issinoho/vmsotel/releases/tag/v0.1.0)
 `ISSINOHO-I64VMS-VMSOTEL-V0001-0-1.PCSI` (built and tested on V8.4-2L3).
 
 `SHA256SUMS` lists the SHA-256 of each kit. Requires VSI TCP/IP Services and
 VSI's SSL3 kit, no older than the one the kit was built against: V3.0-22 for
-0.1.1. The kit says so, and `PRODUCT INSTALL` refuses an older SSL3. (The
+0.1.1 and 0.1.2. The kit says so, and `PRODUCT INSTALL` refuses an older SSL3. (The
 0.1.0 kits did not: on an older SSL3 they installed, and `VMSOTEL$CONFIGURE`
 then failed with `SHRIDMISMAT`.) On VAX, TCP/IP Services only (tested with V5.1). There is no
 OpenSSL for VAX, so the agent sends plain HTTP there, without TLS. VAX's PCSI
@@ -89,7 +89,7 @@ A kit downloaded through a non-VMS system loses its record format. As SYSTEM,
 restore it and install:
 
 ```dcl
-$ SET FILE/ATTRIBUTE=(RFM:FIX,LRL:8192,MRS:8192,RAT:NONE) ISSINOHO-*-VMSOTEL-V0001-1-1.PCSI
+$ SET FILE/ATTRIBUTE=(RFM:FIX,LRL:8192,MRS:8192,RAT:NONE) ISSINOHO-*-VMSOTEL-V0001-2-1.PCSI
 $ PRODUCT INSTALL VMSOTEL /PRODUCER=ISSINOHO /SOURCE=dev:[dir]
 ```
 
@@ -135,6 +135,14 @@ too, for the whole system and without asking, instead of refusing. Keep the
 vmsotel kit in a directory of its own unless you want that. The configuration
 step rewrites the account with the same values, so a system that audits UAF
 changes raises an alarm for it.
+
+### Reinstalling
+
+`PRODUCT REMOVE VMSOTEL` keeps the account, `VMSOTEL.CONF`, the logs and the
+site settings, so a reinstall carries on where it left off. From 0.1.2, the
+reinstall defines `VMSOTEL$USER` again from the site settings, and
+`VMSOTEL_START` starts the agent. After installing 0.1.1 or 0.1.0 where it had
+been removed, run `@SYS$STARTUP:VMSOTEL$STARTUP` first.
 
 ## Using it
 
