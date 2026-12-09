@@ -21,4 +21,5 @@
     $ @SYS$STARTUP:VMSOTEL$SHUTDOWN.COM
 
 PRODUCT REMOVE VMSOTEL stops the agent and deassigns VMSOTEL$ROOT and
-VMSOTEL$USER; the configuration, the logs and the account are kept.
+VMSOTEL$USER; the configuration, the logs and the account are kept,
+and a reinstall defines VMSOTEL$USER again from them.

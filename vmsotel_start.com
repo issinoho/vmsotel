@@ -93,6 +93,12 @@ $     account = f$edit(f$trnlnm("VMSOTEL$USER", "LNM$SYSTEM_TABLE",, -
                                 "EXECUTIVE"), "UPCASE,TRIM")
 $     if account .eqs. ""
 $     then
+$         if f$search("SYS$MANAGER:VMSOTEL$CONFIG.COM") .nes. ""
+$         then
+$             say "vmsotel: VMSOTEL$USER is not defined, though SYS$MANAGER:VMSOTEL$CONFIG.COM"
+$             say "  names the account. Run @SYS$STARTUP:VMSOTEL$STARTUP to define it."
+$             exit %X10000002
+$         endif
 $         say "vmsotel: no account. Run @VMSOTEL$ROOT:[COM]VMSOTEL$CONFIGURE"
 $         say "  once, as SYSTEM; it creates the account and defines VMSOTEL$USER."
 $         exit %X10000002

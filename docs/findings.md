@@ -468,5 +468,48 @@ ESXI1) and 26 h (node1). Also seen:
 - `TYPE/TAIL` on `VMSOTEL.LOG` still fails (`-RMS-F-ORG`); the TLS CPU is
   unchanged.
 
-Still to come from this round: a reinstall after PRODUCT REMOVE, and the
-doubling warning.
+Still to come from this round: a reinstall after PRODUCT REMOVE (done in
+the third round), and the doubling warning.
+
+### Third round: the reinstall
+
+Edwin Thornber reinstalled the v0.1.1 x86-64 kit (be9a65c) where it had
+been removed, on ESXI2 (E9.2-4) and node1 (V9.2-3), 6-8 December 2026.
+It passed, with one finding:
+
+- The kept `VMSOTEL.CONF`, `COLLECTOR.CRT` and account were used, and the
+  agent appended to the kept `VMSOTEL.LOG` (the same file). It sent over
+  TLS to 4319 with `service_version 0.1.1`; the collector showed no
+  failed exports from either node.
+- **Finding**: `VMSOTEL_START` said `vmsotel: no account. Run
+  @VMSOTEL$ROOT:[COM]VMSOTEL$CONFIGURE once, as SYSTEM; it creates the
+  account and defines VMSOTEL$USER.`, though the account and
+  `SYS$MANAGER:VMSOTEL$CONFIG.COM` were both kept. PRODUCT REMOVE
+  deassigns `VMSOTEL$USER` and the post-install defined only
+  `VMSOTEL$ROOT`. `@SYS$STARTUP:VMSOTEL$STARTUP` with no parameter
+  defined it again and started the agent. vms-hass 0.1.4 had the same
+  finding (`HASS$USER`).
+
+  Fixed after 0.1.1: `VMSOTEL$STARTUP INSTALL`, which the post-install
+  runs, now also defines `VMSOTEL$USER` from the kept settings (it still
+  starts nothing), and `VMSOTEL_START`, finding the settings but not the
+  logical name, names `@SYS$STARTUP:VMSOTEL$STARTUP` instead of
+  `VMSOTEL$CONFIGURE`.
+
+  Run on x86 (E9.2-4), 2026-12-09, with a kit built from the fix
+  (still version 0.1.1), in one batch job as IAIN. `PRODUCT REMOVE` with
+  the agent running: `stopped: 5635 collections, 5733 sent, 534 failed
+  attempts, 0 dropped`, `ROOT after remove: [] USER: []`,
+  `VMSOTEL$CONFIG.COM;7` kept. `PRODUCT INSTALL` from the new kit: `ROOT
+  after install: [X86VMS$DKA0:[SYS0.SYSCOMMON.VMSOTEL.]] USER: [VMSOTEL]`,
+  and no VMSOTEL process: the post-install starts nothing. `VMSOTEL_START`
+  then: `process 00003088 started as VMSOTEL`. Stopped, with
+  `VMSOTEL$USER` deassigned by hand, `VMSOTEL_START` said `VMSOTEL$USER is
+  not defined, though SYS$MANAGER:VMSOTEL$CONFIG.COM names the account.
+  Run @SYS$STARTUP:VMSOTEL$STARTUP to define it.`, `$STATUS`
+  `%X10000002`; `@SYS$STARTUP:VMSOTEL$STARTUP` then defined it and
+  `started as VMSOTEL, process 0000308A`. Prometheus had x86's samples
+  43 s old afterwards. Not run: I64, the Alpha, VAX.
+
+Still watched: the T7 doubling warning on ESXI1, expected about
+18 December.

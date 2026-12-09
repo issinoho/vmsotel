@@ -5,8 +5,10 @@ $!                                         TCP/IP: define VMSOTEL$ROOT and
 $!                                         VMSOTEL$USER, and start the agent
 $!                                         if SYS$MANAGER:VMSOTEL$CONFIG.COM
 $!                                         says AUTOSTART
-$!   @SYS$STARTUP:VMSOTEL$STARTUP INSTALL  define VMSOTEL$ROOT only (PCSI,
-$!                                         after installing)
+$!   @SYS$STARTUP:VMSOTEL$STARTUP INSTALL  define VMSOTEL$ROOT, and
+$!                                         VMSOTEL$USER if configured, but
+$!                                         start nothing (PCSI, after
+$!                                         installing)
 $!   @SYS$STARTUP:VMSOTEL$STARTUP REMOVE   stop the agent and deassign both
 $!                                         (PCSI, before removing)
 $!
@@ -35,13 +37,16 @@ $ then
 $     write sys$error "VMSOTEL$STARTUP: no VMSOTEL$ROOT:[BIN]VMSOTEL_LAUNCH.EXE (root ''root')"
 $     exit 44
 $ endif
-$ if op .eqs. "INSTALL" then exit 1
 $!
-$! At boot: the site settings, written by VMSOTEL$CONFIGURE, name the
-$! account and say whether to start. Global symbols, as that file
-$! assigns them: a local one of the same name would hide them.
+$! The site settings, written by VMSOTEL$CONFIGURE, name the account and
+$! say whether to start at boot. Global symbols, as that file assigns
+$! them: a local one of the same name would hide them. Read them after
+$! installing too: PRODUCT REMOVE deassigns VMSOTEL$USER but keeps the
+$! settings, so without this a reinstall could not start until the
+$! next boot or a manual @VMSOTEL$STARTUP (field tests, round 3).
 $ if f$search("SYS$MANAGER:VMSOTEL$CONFIG.COM") .eqs. ""
 $ then
+$     if op .eqs. "INSTALL" then exit 1
 $     write sys$output "VMSOTEL$STARTUP: not configured; run @VMSOTEL$ROOT:[COM]VMSOTEL$CONFIGURE"
 $     exit 1
 $ endif
@@ -50,6 +55,7 @@ $ vmsotel_autostart == "NO"
 $ @SYS$MANAGER:VMSOTEL$CONFIG.COM
 $ if vmsotel_account .nes. "" then define/system/executive_mode/nolog -
       VMSOTEL$USER 'f$edit(vmsotel_account, "UPCASE,TRIM")'
+$ if op .eqs. "INSTALL" then exit 1
 $ if f$edit(vmsotel_autostart, "UPCASE,TRIM") .nes. "YES"
 $ then
 $     write sys$output "VMSOTEL$STARTUP: start at boot is off (SYS$MANAGER:VMSOTEL$CONFIG.COM)"
