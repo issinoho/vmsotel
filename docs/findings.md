@@ -513,3 +513,25 @@ It passed, with one finding:
 
 Still watched: the T7 doubling warning on ESXI1, expected about
 18 December.
+
+**0.1.2 over 0.1.1, in place** (2026-12-09, kits from afd7ec0 built in a
+clean `git archive` tree on each machine). x86 and the Alpha each built
+(`built: vmsotel.exe vmsotel_tls.exe vmsotel_launch.exe`, `vmsotel
+0.1.2`; `MAKE_KIT: needs SSL3 V3.0-22 or later`) and ran the README's
+upgrade in one batch job: `VMSOTEL_STOP`, `PRODUCT INSTALL` (PCSI listed
+V0.1-1 for removal and V0.1-2 for installation), `VMSOTEL$CONFIGURE
+VMSOTEL "" YES` (`Account VMSOTEL exists ([350,1])`, `start at boot:
+YES`), `VMSOTEL$STARTUP`: `process 00003136 started as VMSOTEL` (x86),
+`00004D57` (Alpha). The old agents' last lines: `stopped: 42
+collections, 43 sent, 9 failed attempts, 0 dropped` (x86, the one
+started in the reinstall test above), `11716 … 11766 sent, 1137 failed
+attempts, 161 dropped` (Alpha). The new ones: `vmsotel 0.1.2 starting:
+https://192.168.0.218:4319/v1/metrics` with `TLS through OpenSSL 3.0.22
+25 Aug 2026`. Prometheus then had `service_version 0.1.2` in
+`target_info` from both, samples 4-5 s old, and `sent` rising. The kits
+are 401408 bytes (x86) and 393216 (Alpha), as 0.1.1's were. x86 still
+times out on an export now and then (`no response within 10000 ms`,
+sent again a second later; 534 such retries in the 0.1.1 agent's four
+days), as it did before 0.1.2. I64 is still unreachable. The VAX was not
+built: its SYSTEM password had expired, so Telnet logins ended at the
+`New password:` prompt.
