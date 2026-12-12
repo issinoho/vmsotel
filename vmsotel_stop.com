@@ -41,8 +41,15 @@ $ endif
 $ stop = logd + "VMSOTEL.STOP"
 $ log = logd + "VMSOTEL.LOG"
 $!
-$ create 'stop'
-$ if kit then set file/protection=(s:rwed,o:rwed,g,w:rd) 'stop'
+$! The kit's protection is set by CREATE itself, not by a SET FILE after
+$! it: the agent can read and delete the file between the two, and then
+$! SET FILE says %SET-F-SEARCHFAIL at a stop that worked.
+$ if kit
+$ then
+$     create/protection=(s:rwed,o:rwed,g,w:rd) 'stop'
+$ else
+$     create 'stop'
+$ endif
 $ say "vmsotel: stop requested"
 $!
 $! The acknowledgement: within a second or two if it is running.

@@ -512,7 +512,7 @@ It passed, with one finding:
   43 s old afterwards. Not run: I64, the Alpha, VAX.
 
 Still watched: the T7 doubling warning on ESXI1, expected about
-18 December.
+18 December (since moved to about 4 January; see the fourth round).
 
 **0.1.2 over 0.1.1, in place** (2026-12-09, kits from afd7ec0 built in a
 clean `git archive` tree on each machine). x86 and the Alpha each built
@@ -550,3 +550,46 @@ collections, 11652 sent, 1552 failed attempts, 149 dropped`; the new
 one: `vmsotel 0.1.2 starting: http://192.168.0.218:4318/v1/metrics`.
 Prometheus then had `service_version 0.1.2` from vaxvms too, its latest
 sample 56 s old.
+
+### Fourth round: 0.1.2, removed and reinstalled
+
+Edwin Thornber ran the released v0.1.2 x86-64 kit (cb23511) on the two
+nodes where the reinstall had failed, ESXI2 (E9.2-4) and node1 (V9.2-3),
+11 December 2026 (issues #2 and #3). Passed on both:
+
+- **Upgrade from 0.1.1**, in the README's order: `VMSOTEL.CONF`,
+  `COLLECTOR.CRT` and `VMSOTEL.LOG` kept with the same file IDs;
+  `stopped: 7517 collections, 7517 sent, 0 failed attempts, 0 dropped`
+  (node1 7425); the collector saw `service_version=0.1.2`.
+- **PRODUCT REMOVE**: the agent stopped cleanly, both logical names gone,
+  the kept files still there.
+- **Reinstall**: straight after PRODUCT INSTALL, `"VMSOTEL$USER" [exec] =
+  "VMSOTEL"` and no agent running; `VMSOTEL_START` alone then gave
+  `process 00002530 started as VMSOTEL` (node1 `00006220`). Issue #1's fix
+  works where the fault was found.
+
+On node1, `VMSOTEL$CONFIGURE`'s rewrite of the account raised the audit
+server's `System UAF record modification` alarm with every value
+unchanged, as the README warns.
+
+**Finding** (#3): on ESXI2 `VMSOTEL_STOP` printed `%SET-F-SEARCHFAIL,
+error searching for ...VMSOTEL.STOP; -RMS-E-FNF` at both stops, by hand
+(0.1.1) and inside PRODUCT REMOVE (0.1.2); never on node1 (2 stops) or
+ESXI1 (1). Every stop was clean. Edwin's guess, not tested there: the agent
+deletes the stop file between the procedure's CREATE and its SET
+FILE/PROTECTION.
+
+Fixed after 0.1.2: `VMSOTEL_STOP` sets the protection with
+`CREATE/PROTECTION`, so nothing touches the file after it exists. The DCL
+alone was run on x86 and the Alpha, 2026-12-12, in a batch job as IAIN:
+CREATE, DELETE, SET FILE gives the same `%SET-F-SEARCHFAIL ... -RMS-E-FNF`;
+`CREATE/PROTECTION` gives `%X00000001` and `(RWED,RWED,,RD)`. That shows
+the guess explains the message, not that it was the cause on ESXI2. Not
+run: `VMSOTEL_STOP` itself with the change, against a running agent; the
+VAX and I64.
+
+Still watched: the T7 doubling warning on ESXI1. Its agent was stopped by
+mistake on 11 December and restarted at once, so the doubling counts from
+the new run's first CLOCK line, 142 s behind: due at about 284 s, around
+4 January 2027 at about 6 s a day. The hourly repeat showed all day before
+the stop (`140-142 s behind`).
